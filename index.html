@@ -1,0 +1,599 @@
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Quantum Blast - Fixed Layout</title>
+    <link href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700;900&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg-deep: #050508;
+            --neon-cyan: #00f3ff;
+            --neon-magenta: #ff00ff;
+            --neon-gold: #ffd700;
+            --neon-green: #0aff0a;
+            --neon-red: #ff3333;
+        }
+
+        * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            margin: 0; height: 100vh; height: 100dvh; /* Dynamic viewport height fix */
+            overflow: hidden;
+            background-color: var(--bg-deep);
+            font-family: 'Battambang', 'Orbitron', sans-serif;
+            color: white;
+            display: flex; justify-content: center; align-items: center;
+        }
+
+        .warp-bg {
+            position: absolute; width: 100%; height: 100%; z-index: -1;
+            background: radial-gradient(circle at center, #1a0b2e 0%, #000000 100%);
+            overflow: hidden;
+        }
+        .speed-line {
+            position: absolute; width: 2px; height: 100px;
+            background: rgba(255, 255, 255, 0.08); top: -100px;
+            animation: warpSpeed 1s linear infinite;
+        }
+        @keyframes warpSpeed { 
+            0% { transform: translateY(0) scaleY(1); opacity: 0; } 
+            50% { opacity: 0.6; } 
+            100% { transform: translateY(120vh) scaleY(5); opacity: 0; } 
+        }
+
+        .app-shell {
+            width: 100%; max-width: 480px; height: 100%; 
+            display: flex; flex-direction: column; position: relative; z-index: 10;
+        }
+
+        .screen {
+            flex: 1; display: none; flex-direction: column; align-items: center;
+            /* Changed from center to space-between/flex-start to manage vertical space better */
+            justify-content: flex-start; 
+            opacity: 0; transition: all 0.4s ease; padding: 10px 15px;
+            height: 100%;
+        }
+        .screen.active { display: flex; opacity: 1; }
+
+        .nav-bar {
+            position: absolute; top: 15px; left: 20px; right: 20px;
+            display: flex; justify-content: space-between; z-index: 50;
+        }
+        .glass-btn {
+            width: 50px; height: 50px; border-radius: 50%;
+            background: rgba(255,255,255,0.1); border: 1px solid var(--neon-cyan);
+            color: white; display: flex; justify-content: center; align-items: center;
+            backdrop-filter: blur(10px); cursor: pointer;
+            box-shadow: 0 0 15px rgba(0, 243, 255, 0.2); font-size: 1.2rem;
+        }
+        
+        .lang-switch {
+            background: rgba(0,0,0,0.8); border-radius: 25px; padding: 4px;
+            border: 1px solid var(--neon-cyan); display: flex;
+            box-shadow: 0 0 15px rgba(0, 243, 255, 0.2);
+        }
+        .l-btn {
+            padding: 8px 20px; border-radius: 20px; border: none; background: transparent;
+            color: #ccc; font-family: 'Orbitron', sans-serif; 
+            font-size: 0.9rem; font-weight: 900; letter-spacing: 1px;
+            cursor: pointer; transition: 0.3s;
+        }
+        .l-btn.active { 
+            background: var(--neon-cyan); color: #000; 
+            box-shadow: 0 0 15px var(--neon-cyan); font-weight: 900;
+        }
+
+        /* --- HOME SCREEN --- */
+        #screen-home { justify-content: center; }
+        .title-container { margin-bottom: 70px; position: relative; text-align: center; }
+        .t-neon {
+            font-family: 'Orbitron'; font-size: 4.2rem; font-weight: 900; color: white;
+            text-transform: uppercase; letter-spacing: -2px; line-height: 1;
+            text-shadow: 3px 3px 0px var(--neon-magenta), -3px -3px 0px var(--neon-cyan);
+            filter: drop-shadow(0 0 15px rgba(0, 243, 255, 0.6));
+            animation: neonPulse 2s infinite alternate;
+        }
+        @keyframes neonPulse {
+            0% { text-shadow: 3px 3px 0px var(--neon-magenta), -3px -3px 0px var(--neon-cyan); filter: drop-shadow(0 0 10px rgba(0, 243, 255, 0.4)); }
+            100% { text-shadow: 4px 4px 0px var(--neon-magenta), -4px -4px 0px var(--neon-cyan); filter: drop-shadow(0 0 25px rgba(0, 243, 255, 0.9)); }
+        }
+
+        .reactor-btn {
+            position: relative; width: 160px; height: 160px;
+            display: flex; justify-content: center; align-items: center;
+            cursor: pointer; -webkit-tap-highlight-color: transparent;
+        }
+        .core-inner {
+            width: 100%; height: 100%; border-radius: 50%;
+            background: linear-gradient(135deg, #00f3ff, #0066ff);
+            box-shadow: 0 0 40px var(--neon-cyan);
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            z-index: 2; border: 4px solid white; transition: transform 0.1s;
+        }
+        .core-inner:active { transform: scale(0.95); }
+        .shockwave {
+            position: absolute; width: 100%; height: 100%; border-radius: 50%;
+            border: 2px solid var(--neon-cyan); opacity: 0;
+            animation: shockwave 2.5s infinite;
+        }
+        .shockwave:nth-child(2) { animation-delay: 0.8s; }
+        @keyframes shockwave { 0% { transform: scale(1); opacity: 0.8; border-width: 4px; } 100% { transform: scale(1.8); opacity: 0; border-width: 0px; } }
+        
+        .btn-txt { 
+            font-family: 'Battambang', sans-serif; font-weight: 900; font-size: 1.6rem; 
+            color: white; margin-top: 5px; 
+            -webkit-text-stroke: 1px white; 
+            text-shadow: 0 0 10px rgba(255,255,255,0.8);
+        }
+
+        /* --- GAME SCREEN LAYOUT FIXES --- */
+        .hud-top {
+            width: 100%; margin-top: 65px; /* Adjust for Top Nav */
+            display: flex; justify-content: space-between; align-items: flex-end;
+            margin-bottom: 5px;
+            flex-shrink: 0;
+        }
+        
+        .h-lbl { 
+            font-size: 1rem; color: white; 
+            font-family: 'Battambang', 'Orbitron', sans-serif; 
+            font-weight: 900; letter-spacing: 0.5px;
+            -webkit-text-stroke: 0.8px white; 
+            text-shadow: 0 0 10px var(--neon-cyan); opacity: 1;
+        }
+        
+        .h-val { 
+            font-family: 'Orbitron'; font-size: 2.2rem; color: white; 
+            font-weight: 900; text-shadow: 0 0 15px var(--neon-cyan); line-height: 1; margin-top: 5px;
+        }
+
+        .mana-con { width: 100%; margin-bottom: 5px; position: relative; margin-top: 5px; flex-shrink: 0; }
+        .mana-track { width: 100%; height: 12px; background: rgba(255,255,255,0.1); border-radius: 6px; overflow: hidden; border: 1px solid rgba(255,255,255,0.2); }
+        .mana-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #0066ff, #00f3ff); box-shadow: 0 0 15px #00f3ff; transition: width 0.3s ease-out; position: relative; }
+        .mana-fill::after { content:''; position: absolute; top:0; left:0; right:0; bottom:0; background: linear-gradient(45deg, transparent 25%, rgba(255,255,255,0.4) 50%, transparent 75%); background-size: 20px 20px; animation: manaFlow 1s linear infinite; }
+        @keyframes manaFlow { from{background-position:0 0;} to{background-position:20px 0;} }
+        
+        .mana-txt { 
+            position: absolute; top: -20px; left: 0; font-size: 0.8rem; 
+            color: var(--neon-cyan); font-family: 'Battambang'; font-weight: 900; 
+            -webkit-text-stroke: 0.5px var(--neon-cyan);
+            text-shadow: 0 0 8px var(--neon-cyan); display: flex; gap: 5px; align-items: center;
+        }
+
+        .skill-bar { 
+            width: 100%; display: flex; justify-content: space-between; gap: 10px; margin-bottom: 5px; flex-shrink: 0; 
+        }
+        .skill-btn {
+            flex: 1; height: 55px; border-radius: 12px; background: rgba(20,20,30,0.8);
+            border: 1px solid rgba(255,255,255,0.15); position: relative;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            opacity: 0.5; transition: 0.3s; cursor: not-allowed; overflow: hidden;
+        }
+        .skill-btn.ready { opacity: 1; cursor: pointer; border-color: currentColor; box-shadow: 0 0 15px rgba(0,0,0,0.5); background: rgba(255,255,255,0.08); }
+        .skill-btn.ready:active { transform: scale(0.95); }
+        
+        .sk-1.ready { color: var(--neon-green); box-shadow: 0 0 10px var(--neon-green); border-color: var(--neon-green); }
+        .sk-2.ready { color: var(--neon-magenta); box-shadow: 0 0 10px var(--neon-magenta); border-color: var(--neon-magenta); }
+        .sk-3.ready { color: var(--neon-gold); box-shadow: 0 0 10px var(--neon-gold); border-color: var(--neon-gold); }
+        .s-icon { font-size: 1.4rem; margin-bottom: 3px; }
+        .s-cost { font-size: 0.8rem; font-family: 'Orbitron'; font-weight: 900; }
+
+        /* --- RESPONSIVE GRID FIX --- */
+        .grid-wrap {
+            padding: 5px; background: rgba(0,0,0,0.8); border-radius: 16px;
+            border: 1px solid rgba(255,255,255,0.2);
+            box-shadow: 0 0 30px rgba(0,0,0,0.5);
+            /* Important: Keep aspect ratio but allow height to shrink */
+            width: 100%; 
+            max-width: 100%;
+            /* Calculated max-height to leave room for dock (100vh - header - footer) */
+            max-height: 48vh; 
+            aspect-ratio: 1 / 1;
+            margin: 5px auto 10px auto; /* Centered */
+            display: grid; grid-template-columns: repeat(8, 1fr); gap: 3px;
+            position: relative;
+        }
+
+        .cell { background: rgba(255,255,255,0.05); border-radius: 4px; position: relative; z-index: 1; }
+        .cell.filled { border-radius: 4px; z-index: 2; border: 1px solid rgba(255,255,255,0.5); animation: popIn 0.2s; }
+        @keyframes popIn { from{transform: scale(0);} to{transform: scale(1);} }
+
+        .cell.anim-clear { animation: implode 0.3s forwards; }
+        @keyframes implode { 0% { transform: scale(1); filter: brightness(3); background: white; } 100% { transform: scale(0); opacity: 0; } }
+        
+        .cell.anim-thunder { z-index: 10; animation: thunderStrike 0.4s forwards; }
+        @keyframes thunderStrike { 0% { background: white; box-shadow: 0 0 20px white; } 20% { background: var(--neon-magenta); box-shadow: 0 0 30px var(--neon-magenta); } 100% { transform: scale(0); opacity: 0; } }
+
+        .nuke-overlay {
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            width: 0px; height: 0px; border-radius: 50%;
+            background: radial-gradient(circle, #fff 0%, var(--neon-gold) 40%, transparent 70%);
+            z-index: 20; pointer-events: none; animation: nukeExplode 0.6s ease-out forwards;
+        }
+        @keyframes nukeExplode { 0% { width: 0px; height: 0px; opacity: 1; } 50% { opacity: 1; } 100% { width: 400px; height: 400px; opacity: 0; } }
+
+        .c-1 { background: var(--neon-cyan); box-shadow: 0 0 10px var(--neon-cyan); }
+        .c-2 { background: var(--neon-magenta); box-shadow: 0 0 10px var(--neon-magenta); }
+        .c-3 { background: var(--neon-green); box-shadow: 0 0 10px var(--neon-green); }
+        .c-4 { background: var(--neon-gold); box-shadow: 0 0 10px var(--neon-gold); }
+        .c-5 { background: var(--neon-red); box-shadow: 0 0 10px var(--neon-red); }
+
+        /* --- DOCK ZONE FIX --- */
+        .dock-zone { 
+            flex: 1; width: 100%; display: flex; justify-content: space-around; align-items: center; 
+            touch-action: none;
+            min-height: 85px; /* Force minimum height */
+            margin-bottom: 20px; /* Safe space at bottom */
+        }
+        .piece-base { width: 80px; height: 80px; display: flex; justify-content: center; align-items: center; background: radial-gradient(circle, rgba(255,255,255,0.05) 0%, transparent 70%); }
+        .p-unit { width: 18px; height: 18px; margin: 1px; border-radius: 2px; box-shadow: 0 0 5px currentColor; border: 1px solid rgba(255,255,255,0.5); }
+        .p-row { display: flex; justify-content: center; }
+
+        .ghost { position: fixed; pointer-events: none; z-index: 9999; opacity: 0.9; transform-origin: center center; filter: drop-shadow(0 0 20px rgba(255,255,255,0.6)); }
+
+        .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.95); z-index: 100; display: none; justify-content: center; align-items: center; backdrop-filter: blur(15px); }
+        .modal-card { background: #111; border: 2px solid var(--neon-cyan); padding: 40px; border-radius: 30px; text-align: center; min-width: 300px; box-shadow: 0 0 60px rgba(0, 243, 255, 0.3); animation: zoomModal 0.3s ease; }
+        @keyframes zoomModal { from{transform: scale(0.8); opacity: 0;} to{transform: scale(1); opacity: 1;} }
+        .btn-action { background: white; color: black; border: none; padding: 15px 40px; border-radius: 15px; font-family: 'Battambang'; font-weight: 900; font-size: 1.2rem; margin-top: 25px; cursor: pointer; box-shadow: 0 0 20px rgba(255,255,255,0.4); }
+
+    </style>
+</head>
+<body>
+
+    <div class="warp-bg" id="bg-layer"></div>
+
+    <div class="app-shell" id="app-shell">
+        <div class="nav-bar">
+            <div class="glass-btn" id="btn-sound" onclick="game.toggleSound()"><i class="fas fa-volume-up"></i></div>
+            <div class="lang-switch">
+                <button class="l-btn active" onclick="game.setLang('km')">KH</button>
+                <button class="l-btn" onclick="game.setLang('en')">EN</button>
+            </div>
+        </div>
+
+        <div id="screen-home" class="screen active">
+            <div class="title-container">
+                <div class="t-neon">QUANTUM</div>
+            </div>
+
+            <div class="reactor-btn" onclick="game.start()">
+                <div class="shockwave"></div>
+                <div class="shockwave"></div>
+                <div class="core-inner">
+                    <i class="fas fa-play" style="font-size: 2.5rem; color: white;"></i>
+                    <span class="btn-txt" data-key="btn_play">ចាប់ផ្តើម</span>
+                </div>
+            </div>
+
+            <div style="position: absolute; bottom: 30px; opacity: 0.7; text-align: center;">
+                <div style="font-size: 0.7rem; font-family:'Orbitron'; color: var(--neon-cyan); font-weight: 700;">DEVELOPED BY</div>
+                <div style="font-size: 1rem; font-weight: 900; color: white; margin-top:5px; letter-spacing: 1px;">CHHEANG SINHSINH</div>
+            </div>
+        </div>
+
+        <div id="screen-game" class="screen">
+            <div class="hud-top">
+                <div>
+                    <div class="h-lbl" data-key="lbl_level">LEVEL</div>
+                    <div class="h-val" id="ui-lvl" style="color: var(--neon-green)">1</div>
+                </div>
+                <div style="text-align: right;">
+                    <div class="h-lbl" data-key="lbl_score">SCORE</div>
+                    <div class="h-val" id="ui-score">0</div>
+                </div>
+            </div>
+
+            <div class="mana-con">
+                <div class="mana-txt"><i class="fas fa-bolt"></i> MANA</div>
+                <div class="mana-track"><div class="mana-fill" id="ui-mana"></div></div>
+            </div>
+
+            <div class="grid-wrap" id="grid"></div>
+
+            <div class="skill-bar">
+                <div class="skill-btn sk-1" id="sk-ref" onclick="game.useSkill(1)">
+                    <i class="fas fa-sync-alt s-icon"></i>
+                    <span class="s-cost">25</span>
+                </div>
+                <div class="skill-btn sk-2" id="sk-zap" onclick="game.useSkill(2)">
+                    <i class="fas fa-bolt s-icon"></i>
+                    <span class="s-cost">50</span>
+                </div>
+                <div class="skill-btn sk-3" id="sk-nuke" onclick="game.useSkill(3)">
+                    <i class="fas fa-radiation s-icon"></i>
+                    <span class="s-cost">100</span>
+                </div>
+            </div>
+
+            <div class="dock-zone" id="dock"></div>
+        </div>
+    </div>
+
+    <div id="modal-level" class="modal">
+        <div class="modal-card">
+            <i class="fas fa-bolt" style="font-size: 4rem; color: var(--neon-gold); margin-bottom: 20px;"></i>
+            <h2 style="font-family:'Battambang'; color: white; margin:0;" data-key="msg_lvl">កម្រិតបន្ទាប់!</h2>
+            <button class="btn-action" onclick="game.nextLevel()" data-key="btn_cont">បន្តទៀត</button>
+        </div>
+    </div>
+
+    <div id="modal-over" class="modal">
+        <div class="modal-card" style="border-color: var(--neon-red);">
+            <i class="fas fa-exclamation-triangle" style="font-size: 4rem; color: var(--neon-red); margin-bottom: 20px;"></i>
+            <h2 style="font-family:'Battambang'; color: var(--neon-red); margin:0;" data-key="msg_over">ចប់ការប្រកួត</h2>
+            <button class="btn-action" onclick="game.retry()" data-key="btn_retry" style="background: var(--neon-red); color: white;">លេងម្តងទៀត</button>
+        </div>
+    </div>
+
+    <script>
+        const bgLayer = document.getElementById('bg-layer');
+        for(let i=0; i<20; i++) {
+            let l = document.createElement('div');
+            l.className = 'speed-line';
+            l.style.left = Math.random()*100 + '%';
+            l.style.animationDuration = (0.5 + Math.random()) + 's';
+            l.style.animationDelay = Math.random() + 's';
+            bgLayer.appendChild(l);
+        }
+
+        const SHAPES = [
+            [[1]], [[1,1]], [[1],[1]], [[1,1],[1,1]], [[1,1,1]], [[1],[1],[1]], 
+            [[1,0],[1,1]], [[0,1],[1,1]], [[1,1,1],[0,1,0]], [[1,1,1,1]],
+            [[1,1],[1,0]], [[1,1],[0,1]]
+        ];
+        const COLORS = ['c-1', 'c-2', 'c-3', 'c-4', 'c-5'];
+        const TEXTS = {
+            km: { btn_play: "ចាប់ផ្តើម", lbl_level: "កម្រិត", lbl_score: "ពិន្ទុ", btn_cont: "បន្តទៀត", btn_retry: "ព្យាយាមម្តងទៀត", msg_lvl: "កម្រិតបន្ទាប់!", msg_over: "ចប់ការប្រកួត" },
+            en: { btn_play: "START", lbl_level: "LEVEL", lbl_score: "SCORE", btn_cont: "CONTINUE", btn_retry: "TRY AGAIN", msg_lvl: "LEVEL UP!", msg_over: "GAME OVER" }
+        };
+
+        const AudioSys = {
+            ctx: new (window.AudioContext||window.webkitAudioContext)(),
+            muted: false,
+            play(t,f,d){
+                if(this.muted) return;
+                if(this.ctx.state==='suspended') this.ctx.resume();
+                let o=this.ctx.createOscillator(), g=this.ctx.createGain();
+                o.type=t; o.frequency.value=f;
+                g.gain.setValueAtTime(0.08,this.ctx.currentTime);
+                g.gain.exponentialRampToValueAtTime(0.001,this.ctx.currentTime+d);
+                o.connect(g); g.connect(this.ctx.destination);
+                o.start(); o.stop(this.ctx.currentTime+d);
+            },
+            toggle(){ this.muted=!this.muted; return this.muted; },
+            place(){ this.play('sine',600,0.1); },
+            clear(){ this.play('square',400,0.1); setTimeout(()=>this.play('square',800,0.2),100); },
+            over(){ this.play('sawtooth',100,0.5); },
+            skill(){ this.play('sawtooth', 800, 0.3); }
+        };
+
+        class Game {
+            constructor() {
+                this.grid = 8; this.board = []; this.score = 0; this.level = 1; this.target = 500;
+                this.mana = 0; this.maxMana = 100;
+                this.pieces = [null,null,null];
+                this.ui = {
+                    home: document.getElementById('screen-home'),
+                    game: document.getElementById('screen-game'),
+                    grid: document.getElementById('grid'),
+                    dock: document.getElementById('dock'),
+                    score: document.getElementById('ui-score'),
+                    lvl: document.getElementById('ui-lvl'),
+                    mana: document.getElementById('ui-mana'),
+                    skills: [document.getElementById('sk-ref'), document.getElementById('sk-zap'), document.getElementById('sk-nuke')]
+                };
+                this.setLang('km'); 
+            }
+
+            setLang(l) {
+                document.querySelectorAll('.l-btn').forEach(b => b.classList.toggle('active', b.innerText.toLowerCase() === (l==='km'?'kh':'en')));
+                const keys = TEXTS[l];
+                for (const [key, value] of Object.entries(keys)) {
+                    document.querySelectorAll(`[data-key="${key}"]`).forEach(el => el.innerText = value);
+                }
+            }
+            toggleSound() {
+                let m = AudioSys.toggle();
+                document.getElementById('btn-sound').innerHTML = m ? '<i class="fas fa-volume-mute" style="color:red"></i>' : '<i class="fas fa-volume-up"></i>';
+            }
+
+            start() { this.ui.home.classList.remove('active'); this.ui.game.classList.add('active'); this.reset(); }
+
+            reset() {
+                this.board = Array(this.grid).fill().map(()=>Array(this.grid).fill(null));
+                this.score = 0; this.level = 1; this.target = 500; this.mana = 50;
+                this.renderGrid(); this.spawnPieces(); this.updateStats();
+                document.querySelectorAll('.modal').forEach(m => m.style.display = 'none');
+            }
+            retry() { this.reset(); }
+
+            renderGrid() {
+                this.ui.grid.innerHTML = '';
+                for(let r=0; r<this.grid; r++) for(let c=0; c<this.grid; c++) {
+                    let d = document.createElement('div');
+                    d.className = 'cell'; d.id = `c-${r}-${c}`;
+                    if(this.board[r][c]) d.className = `cell filled ${this.board[r][c]}`;
+                    this.ui.grid.appendChild(d);
+                }
+            }
+
+            spawnPieces() {
+                this.ui.dock.innerHTML = '';
+                for(let i=0; i<3; i++) {
+                    let s = SHAPES[Math.floor(Math.random()*SHAPES.length)];
+                    let c = COLORS[Math.floor(Math.random()*COLORS.length)];
+                    this.pieces[i] = { shape: s, color: c };
+                    
+                    let base = document.createElement('div'); base.className = 'piece-base';
+                    let v = document.createElement('div');
+                    s.forEach(row => {
+                        let rr = document.createElement('div'); rr.className = 'p-row';
+                        row.forEach(x => {
+                            let b = document.createElement('div'); b.className = 'p-unit';
+                            if(x) { b.classList.add(c); b.style.background = getComputedStyle(document.body).getPropertyValue('--'+c.replace('c-','neon-')); } 
+                            else { b.style.opacity = 0; b.style.border = 'none'; b.style.boxShadow = 'none'; }
+                            rr.appendChild(b);
+                        });
+                        v.appendChild(rr);
+                    });
+                    this.initDrag(v, i); base.appendChild(v); this.ui.dock.appendChild(base);
+                }
+            }
+
+            useSkill(id) {
+                if(id===1 && this.mana >= 25) { 
+                    this.mana -= 25; this.spawnPieces(); AudioSys.skill();
+                } else if(id===2 && this.mana >= 50) { 
+                    let targets = [];
+                    for(let r=0; r<this.grid; r++) for(let c=0; c<this.grid; c++) if(this.board[r][c]) targets.push({r,c});
+                    if(targets.length > 0) {
+                        this.mana -= 50; AudioSys.skill();
+                        targets.sort(() => 0.5 - Math.random());
+                        let hit = targets.slice(0, 5);
+                        hit.forEach(t => {
+                            let el = document.getElementById(`c-${t.r}-${t.c}`);
+                            el.classList.add('anim-thunder');
+                            this.board[t.r][t.c] = null;
+                        });
+                        setTimeout(() => { hit.forEach(t => this.resetC(t.r, t.c)); }, 400);
+                    }
+                } else if(id===3 && this.mana >= 100) { 
+                    this.mana -= 100; AudioSys.skill();
+                    let nuke = document.createElement('div'); nuke.className = 'nuke-overlay';
+                    this.ui.grid.appendChild(nuke);
+                    setTimeout(() => {
+                        for(let r=2; r<6; r++) for(let c=2; c<6; c++) {
+                            this.board[r][c] = null;
+                            let el = document.getElementById(`c-${r}-${c}`);
+                            el.className = 'cell'; 
+                        }
+                    }, 200);
+                    setTimeout(() => nuke.remove(), 600);
+                }
+                this.updateStats();
+            }
+
+            initDrag(el, idx) {
+                const start = (e) => {
+                    e.preventDefault(); if(!this.pieces[idx]) return;
+                    let t = e.touches ? e.touches[0] : e;
+                    let ghost = el.cloneNode(true); ghost.className = 'ghost';
+                    let scale = document.querySelector('.cell').offsetWidth / document.querySelector('.p-unit').offsetWidth;
+                    ghost.style.transform = `scale(${scale})`; document.body.appendChild(ghost); el.style.opacity = 0;
+                    let moveX = t.clientX, moveY = t.clientY;
+                    const move = (ev) => {
+                        ev.preventDefault(); let tm = ev.touches ? ev.touches[0] : ev;
+                        moveX = tm.clientX; moveY = tm.clientY;
+                        ghost.style.left = (moveX - ghost.offsetWidth/2) + 'px'; ghost.style.top = (moveY - ghost.offsetHeight/2 - 60) + 'px';
+                        this.checkPreview(ghost, this.pieces[idx]);
+                    };
+                    const end = () => {
+                        document.removeEventListener('mousemove', move); document.removeEventListener('mouseup', end);
+                        document.removeEventListener('touchmove', move); document.removeEventListener('touchend', end);
+                        let gRect = ghost.getBoundingClientRect();
+                        let cx = gRect.left + gRect.width/2; let cy = gRect.top + gRect.height/2;
+                        if(this.tryDrop(cx, cy, this.pieces[idx])) {
+                            this.pieces[idx] = null; el.parentElement.remove(); AudioSys.place(); this.checkMatches();
+                        } else { el.style.opacity = 1; }
+                        ghost.remove(); this.clearPreview();
+                    };
+                    document.addEventListener('mousemove', move); document.addEventListener('mouseup', end);
+                    document.addEventListener('touchmove', move, {passive:false}); document.addEventListener('touchend', end);
+                };
+                el.addEventListener('mousedown', start); el.addEventListener('touchstart', start, {passive:false});
+            }
+
+            checkPreview(ghost, p) {
+                this.clearPreview();
+                let gRect = ghost.getBoundingClientRect();
+                let cx = gRect.left + gRect.width/2; let cy = gRect.top + gRect.height/2;
+                let el = document.elementFromPoint(cx, cy); if(!el) return;
+                let c = el.closest('.cell'); if(!c) return;
+                let [_,r,col] = c.id.split('-').map(Number);
+                let cr = Math.floor(p.shape.length/2), cc = Math.floor(p.shape[0].length/2);
+                if(this.canFit(r-cr, col-cc, p.shape)) {
+                    p.shape.forEach((row,i) => row.forEach((v,j) => {
+                        if(v) document.getElementById(`c-${r-cr+i}-${col-cc+j}`)?.style.setProperty('background', 'rgba(255,255,255,0.2)');
+                    }));
+                }
+            }
+            clearPreview() { document.querySelectorAll('.cell').forEach(c => c.style.removeProperty('background')); }
+
+            canFit(r,c,s) {
+                for(let i=0;i<s.length;i++) for(let j=0;j<s[0].length;j++)
+                    if(s[i][j]) {
+                        let nr=r+i, nc=c+j;
+                        if(nr<0||nc<0||nr>=this.grid||nc>=this.grid||this.board[nr][nc]) return false;
+                    }
+                return true;
+            }
+
+            tryDrop(x,y,p) {
+                let el = document.elementFromPoint(x,y); if(!el) return false;
+                let c = el.closest('.cell'); if(!c) return false;
+                let [_,r,col] = c.id.split('-').map(Number);
+                let cr = Math.floor(p.shape.length/2), cc = Math.floor(p.shape[0].length/2);
+                let tr=r-cr, tc=col-cc;
+                if(this.canFit(tr,tc,p.shape)) {
+                    p.shape.forEach((row,i) => row.forEach((v,j) => {
+                        if(v) {
+                            this.board[tr+i][tc+j] = p.color;
+                            let cell = document.getElementById(`c-${tr+i}-${tc+j}`);
+                            cell.className = `cell filled ${p.color}`;
+                            cell.style.removeProperty('background');
+                        }
+                    }));
+                    this.score+=10; return true;
+                }
+                return false;
+            }
+
+            checkMatches() {
+                let rows=[], cols=[];
+                for(let r=0;r<this.grid;r++) if(this.board[r].every(x=>x)) rows.push(r);
+                for(let c=0;c<this.grid;c++) if(this.board.map(r=>r[c]).every(x=>x)) cols.push(c);
+                if(rows.length||cols.length) {
+                    AudioSys.clear();
+                    rows.forEach(r => { for(let c=0; c<this.grid; c++) document.getElementById(`c-${r}-${c}`).classList.add('anim-clear'); });
+                    cols.forEach(c => { for(let r=0; r<this.grid; r++) document.getElementById(`c-${r}-${c}`).classList.add('anim-clear'); });
+                    
+                    let gain = (rows.length + cols.length) * 15;
+                    this.mana = Math.min(this.mana + gain, this.maxMana);
+
+                    setTimeout(() => {
+                        rows.forEach(r => { this.board[r].fill(null); for(let c=0;c<this.grid;c++) this.resetC(r,c); });
+                        cols.forEach(c => { for(let r=0;r<this.grid;r++) { this.board[r][c]=null; this.resetC(r,c); } });
+                        this.score += (rows.length+cols.length)*100;
+                        this.updateStats(); this.checkLvl();
+                    }, 300);
+                } else { this.updateStats(); this.checkOver(); }
+                if(this.pieces.every(p=>p===null)) this.spawnPieces();
+            }
+
+            resetC(r,c) { document.getElementById(`c-${r}-${c}`).className = 'cell'; }
+            checkLvl() { if(this.score>=this.target) document.getElementById('modal-level').style.display='flex'; }
+            nextLevel() {
+                this.level++; this.target=Math.floor(this.target*1.5);
+                this.board=Array(this.grid).fill().map(()=>Array(this.grid).fill(null));
+                this.renderGrid(); this.spawnPieces(); this.updateStats();
+                document.getElementById('modal-level').style.display='none';
+            }
+            checkOver() {
+                let dead=true;
+                this.pieces.forEach(p=>{ if(p) { for(let r=0;r<this.grid;r++) for(let c=0;c<this.grid;c++) if(this.canFit(r,c,p.shape)) dead=false; } });
+                if(dead && this.pieces.some(p=>p)) { AudioSys.over(); document.getElementById('modal-over').style.display='flex'; }
+            }
+            updateStats() { 
+                this.ui.score.innerText = this.score; this.ui.lvl.innerText = this.level; 
+                this.ui.mana.style.width = (this.mana/this.maxMana*100)+'%';
+                this.ui.skills[0].classList.toggle('ready', this.mana >= 25);
+                this.ui.skills[1].classList.toggle('ready', this.mana >= 50);
+                this.ui.skills[2].classList.toggle('ready', this.mana >= 100);
+            }
+        }
+        const game = new Game();
+    </script>
+</body>
+</html>
